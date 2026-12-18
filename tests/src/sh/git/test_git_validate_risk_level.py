@@ -1,4 +1,4 @@
-# version: 1.0.0
+# version: 1.0.1
 # created: 2026-12-18
 # updated: 2026-12-18
 """Tests for the PR risk-level check: one level ticked, an ADR or reason if high-risk, and a Dependabot skip."""
@@ -40,22 +40,18 @@ def run_check(body, author="a-contributor"):
     [
         pytest.param(TYPE_SECTION + risk_section(medium="x"), "dev", 0, id="one_ticked"),
         pytest.param(risk_section(medium="X"), "dev", 0, id="capital_x_counts"),
-        pytest.param("| ✅ | 🟡 **medium-risk** | a fix |\n", "dev", 0, id="older_table_layout_counts"),
-        pytest.param("| ✅ | `medium-risk` | a fix |\n", "dev", 0, id="older_backtick_level_counts"),
-        pytest.param("| ✅ | medium-risk | a fix |\n", "dev", 1, id="unformatted_level_ignored"),
+        pytest.param("- [x] 🟡 Medium-Risk: a fix.\n", "dev", 1, id="unformatted_level_ignored"),
+        pytest.param("| ✅ | 🟡 **medium-risk** | a fix |\n", "dev", 1, id="table_layout_ignored"),
         pytest.param(TYPE_SECTION + risk_section(), "dev", 1, id="none_ticked_and_other_box_ignored"),
         pytest.param(risk_section(low="x", high="x"), "dev", 1, id="two_ticked"),
         pytest.param(risk_section(), "dependabot[bot]", 0, id="dependabot_skips"),
-        pytest.param(
-            "- [x] `medium-risk`: a fix.\n- [ ] `high-risk`: a rename.\n", "dev", 0, id="old_list_layout_counts"
-        ),
-        pytest.param("- [x]`medium-risk`: a fix.\n", "dev", 1, id="list_tick_without_a_space_ignored"),
+        pytest.param("- [x]🟡 **Medium-Risk**: a fix.\n", "dev", 1, id="tick_without_a_space_ignored"),
     ],
 )
 def test_a_pr_ticks_exactly_one_risk_level(body, author, expected_code):
     """Exactly one ticked level passes and none or several fail, unless it's Dependabot's PR."""
     result = run_check(body, author)
-    assert result.returncode == expected_code, f"expected exit {expected_code}: {result.stdout}"
+    assert result.returncode == expected_code, f"expected exit {expected_code}: {result.stdout}{result.stderr}"
 
 
 # MoSCoW: Should — a failure must tell the author what to tick
@@ -96,7 +92,6 @@ def test_the_template_offers_the_scripts_levels():
         ),
         pytest.param("- ADR not needed: a one-off rename.\n", " ", "x", 0, id="adr_not_needed_as_bullet_passes"),
         pytest.param("ADR not needed:\n", " ", "x", 1, id="adr_not_needed_without_reason_fails"),
-        pytest.param("No ADR: a one-off column rename.\n", " ", "x", 0, id="older_no_adr_reason_passes"),
         pytest.param("Plan: require docs/adr/log/ in the body.\n", " ", "x", 1, id="unlinked_adr_path_fails"),
         pytest.param("", "x", " ", 0, id="medium_risk_without_adr_passes"),
     ],
@@ -104,4 +99,4 @@ def test_the_template_offers_the_scripts_levels():
 def test_a_high_risk_pr_links_an_adr_or_says_why_not(extra, medium, high, expected_code):
     """A high-risk PR needs an ADR link or an "ADR not needed:" reason, while lower levels need neither."""
     result = run_check(risk_section(medium=medium, high=high) + "\n" + extra)
-    assert result.returncode == expected_code, f"expected exit {expected_code}: {result.stdout}"
+    assert result.returncode == expected_code, f"expected exit {expected_code}: {result.stdout}{result.stderr}"
