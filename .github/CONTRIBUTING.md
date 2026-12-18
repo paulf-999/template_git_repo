@@ -1,4 +1,4 @@
-<!-- version: 3.1.4 -->
+<!-- version: 3.1.5 -->
 <!-- created: 2025-09-18 -->
 <!-- updated: 2026-12-18 -->
 # 🤝 Contributing
@@ -26,9 +26,9 @@ To build a valid message interactively, stage your files and run `src/sh/git/git
 
 ## 🔀 Pull Requests
 
-- Use the [PR template](pull_request_template.md) and fill in the summary section.
+- Use the [PR template](pull_request_template.md) and fill in every section.
 - Write the PR title in the same `type(scope): description` format as a commit, because squash merges use it as the commit message on `main` and CI checks it.
 - Keep PRs small and focused — split into multiple PRs by logical area if a change goes over the file limit, or use a `release/` branch for one bulk change (see [Exceptions for Large Changes](../docs/git_branching_strategy.md#-exceptions-for-large-changes--use-the-release-prefix)).
-- Tick one **Risk Level**, and describe the rollout impact of any breaking change in the summary.
+- Tick one **Type** and one **Risk Level**.
 - Pre-commit hooks must pass before raising a PR — fix the underlying issue rather than bypassing with `--no-verify`.
 - Run `make test` and make sure it passes before raising a PR.
