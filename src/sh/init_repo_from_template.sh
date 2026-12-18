@@ -1,0 +1,124 @@
+#!/bin/bash
+# version: 1.0.0
+# created: 2026-12-18
+# updated: 2026-12-18
+set -euo pipefail  # Fail fast, including on unset variables and errors anywhere in a pipeline.
+
+# Description: Replaces the template placeholders in CODEOWNERS, CLAUDE.md and README.md for a new repo
+# Usage: src/sh/init_repo_from_template.sh <owner_handle> <project_name> "<one-line description>" (run from the repo root)
+
+# Load reusable shell script vars & functions
+source src/sh/shell_utils.sh
+
+# Catch Ctrl+C, so an interrupted run says so and exits 1
+trap handle_interruption SIGINT
+
+#=======================================================================
+# Variables
+#=======================================================================
+
+CODEOWNERS_FILE=".github/CODEOWNERS"
+CLAUDE_FILE="CLAUDE.md"
+README_FILE="README.md"
+
+# placeholders the template ships with
+CODEOWNERS_PLACEHOLDER="@your-org/your-team"
+CLAUDE_NAME_PLACEHOLDER="<project_name>"
+CLAUDE_TODO_PLACEHOLDER="<!-- TODO: what this repo does, who uses it, and anything Claude keeps getting wrong here -->"
+README_TEMPLATE_TITLE="# 🧩 Template Git Repo"
+
+TODAY="$(date +%Y-%m-%d)"
+
+#=======================================================================
+# Functions
+#=======================================================================
+
+# Print how to call the script, then exit 1
+usage() {
+    log_message "${ERROR}" "Usage: src/sh/init_repo_from_template.sh <owner_handle> <project_name> \"<one-line description>\""
+    log_message "${ERROR}" "Example: src/sh/init_repo_from_template.sh paulf-999 databricks_lakehouse \"A small Databricks lakehouse on AWS.\"" false
+    exit 1
+}
+
+# Check the arguments, so a typo fails before any file changes
+validate_args() {
+    local owner="${1}" name="${2}" description="${3}"
+    if [[ ! "${owner}" =~ ^[A-Za-z0-9-]+(/[A-Za-z0-9_.-]+)?$ ]]; then
+        log_message "${ERROR}" "Owner handle '${owner}' must be a GitHub user or org/team, without the @."
+        exit 1
+    fi
+    if [[ ! "${name}" =~ ^[a-z0-9_]+$ ]]; then
+        log_message "${ERROR}" "Project name '${name}' must be snake_case (lowercase letters, digits and underscores)."
+        exit 1
+    fi
+    if [[ -z "${description}" || "${description}" == *$'\n'* ]]; then
+        log_message "${ERROR}" "Description must be a single, non-empty line."
+        exit 1
+    fi
+}
+
+# Stop unless every file the script edits exists, so it never half-updates a repo
+check_files_exist() {
+    local file
+    for file in "${CODEOWNERS_FILE}" "${CLAUDE_FILE}" "${README_FILE}"; do
+        if ! file_exists "${file}"; then
+            log_message "${ERROR}" "Missing ${file}: run this from the root of a repo made from template_git_repo."
+            exit 1
+        fi
+    done
+}
+
+# Replace every literal match of a string in a file, leaving the file untouched when there's no match
+# Usage: replace_in_file <file> <old> <new>
+replace_in_file() {
+    local file="${1}" old="${2}" new="${3}" content
+    content="$(<"${file}")"
+    if [[ "${content}" != *"${old}"* ]]; then
+        log_message "${DEBUG_DETAILS}" "No '${old}' left in ${file}, so skipping it." false
+        return 0
+    fi
+    # quoting the match keeps it literal; bash 3.2 would keep quotes round the replacement, so it stays
+    # unquoted, and turning off bash 5.2's patsub_replacement stops & in user input meaning the match
+    shopt -u patsub_replacement 2>/dev/null || true
+    printf '%s\n' "${content//"${old}"/${new}}" > "${file}"
+    log_message "${INFO}" "Updated ${file}." false
+}
+
+# Swap the template README for a header, title and the description, only while it's still the template's
+write_readme() {
+    local name="${1}" description="${2}"
+    if ! grep -qxF "${README_TEMPLATE_TITLE}" "${README_FILE}"; then
+        log_message "${DEBUG_DETAILS}" "${README_FILE} is no longer the template's, so skipping it." false
+        return 0
+    fi
+    printf '%s\n' \
+        "<!-- version: 1.0.0 -->" \
+        "<!-- created: ${TODAY} -->" \
+        "<!-- updated: ${TODAY} -->" \
+        "# ${name}" \
+        "" \
+        "${description}" > "${README_FILE}"
+    log_message "${INFO}" "Updated ${README_FILE}." false
+}
+
+#=======================================================================
+# Main script logic
+#=======================================================================
+print_section_header "${DEBUG}" "Script execution started."
+
+if [[ $# -ne 3 ]]; then
+    usage
+fi
+OWNER="${1}"
+PROJECT_NAME="${2}"
+DESCRIPTION="${3}"
+
+validate_args "${OWNER}" "${PROJECT_NAME}" "${DESCRIPTION}"
+check_files_exist
+
+replace_in_file "${CODEOWNERS_FILE}" "${CODEOWNERS_PLACEHOLDER}" "@${OWNER}"
+replace_in_file "${CLAUDE_FILE}" "${CLAUDE_NAME_PLACEHOLDER}" "${PROJECT_NAME}"
+replace_in_file "${CLAUDE_FILE}" "${CLAUDE_TODO_PLACEHOLDER}" "${DESCRIPTION}"
+write_readme "${PROJECT_NAME}" "${DESCRIPTION}"
+
+print_section_header "${DEBUG}" "Script execution completed." && echo
