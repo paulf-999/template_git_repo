@@ -48,4 +48,4 @@ Choose one:
 
 **:scroll: ADR Needed?** (Architecture Decision Record)
 
-[Medium- or High-Risk change? Consider adding an ADR for it, following the [ADR guide](https://github.com/paulf-999/ai-engineering-playbook/blob/main/docs/adr/README.md), or write "ADR not needed:" and why.]
+[Medium- or High-Risk change? Consider adding an ADR for it, following the [ADR guide](https://github.com/paulf-999/template_git_repo/blob/main/docs/adr/README.md), or write "ADR not needed:" and why.]
