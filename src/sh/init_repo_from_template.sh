@@ -1,5 +1,5 @@
 #!/bin/bash
-# version: 1.0.1
+# version: 1.0.0
 # created: 2026-12-18
 # updated: 2026-12-18
 set -euo pipefail  # Fail fast, including on unset variables and errors anywhere in a pipeline.
