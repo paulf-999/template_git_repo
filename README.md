@@ -1,6 +1,6 @@
-<!-- version: 2.1.4 -->
+<!-- version: 2.1.5 -->
 <!-- created: 2022-11-04 -->
-<!-- updated: 2026-10-31 -->
+<!-- updated: 2026-12-18 -->
 # 🧩 Template Git Repo
 
 *Baseline for creating new internal repositories with consistent structure and standards.*
@@ -30,7 +30,7 @@ Before raising a PR, please:
 * Follow the [Contributing Guidelines](.github/CONTRIBUTING.md) – overview of branch naming, commit messages and PR rules.
 * Use the [Git Branching Strategy](docs/git_branching_strategy.md) – includes branch types and naming rules.
 * Rely on [CODEOWNERS](.github/CODEOWNERS) – reviewers are auto-assigned by repo area.
-* Complete the [Pull Request Template](.github/pull_request_template.md) – summary, change type, testing.
+* Complete the [Pull Request Template](.github/pull_request_template.md) – summary, why, change type, testing and risk level.
 
 ---
 
