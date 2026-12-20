@@ -1,4 +1,4 @@
-<!-- version: 3.2.26 -->
+<!-- version: 3.2.30 -->
 <!-- created: 2026-10-31 -->
 <!-- updated: 2026-12-20 -->
 # 📊 Test Coverage Audit
@@ -24,14 +24,15 @@ Each test's `# MoSCoW:` comment, counted per script or check, where each script'
 | [`git_validate_num_file_changes.sh`](../../../../src/sh/git/git_validate_num_file_changes.sh) | 3 | 4 | 3 | 0 | 10 | **12** |
 | [`git_validate_pr_title.sh`](../../../../src/sh/git/git_validate_pr_title.sh) | 3 | 0 | 0 | 0 | 3 | **14** |
 | [`git_validate_risk_level.sh`](../../../../src/sh/git/git_validate_risk_level.sh) | 4 | 1 | 0 | 0 | 5 | **22** |
+| [`init_repo_from_template.sh`](../../../../src/sh/init_repo_from_template.sh) | 3 | 6 | 0 | 0 | 9 | **16** |
 | [`shell_utils.sh`](../../../../src/sh/shell_utils.sh) | 2 | 1 | 2 | 0 | 5 | **13** |
 | [`Makefile`](../../../../Makefile) | 2 | 0 | 0 | 0 | 2 | **2** |
-| [Every script's structure](../../../../tests/src/sh/test_script_structure.py) | 1 | 2 | 1 | 0 | 4 | **11** |
+| [Every script's structure](../../../../tests/src/sh/test_script_structure.py) | 1 | 2 | 1 | 0 | 4 | **12** |
 | [Every ADR's fields](../../../../tests/docs/adr/test_adrs.py) | 1 | 3 | 0 | 0 | 4 | **7** |
 | [Markdown quality audit](../../../../tests/docs/maintenance/quality/test_quality_audit_markdown_files.py) | 0 | 4 | 0 | 0 | 4 | **10** |
 | [This audit's checker](../../../../tests/docs/maintenance/quality/test_quality_audit_test_files.py) | 0 | 2 | 0 | 0 | 2 | **2** |
 | [Every tracked file's header](../../../../tests/test_file_metadata_headers.py) | 2 | 0 | 0 | 0 | 2 | **4** |
-| **Totals** | | | | | **72** | **138** |
+| **Totals** | | | | | **81** | **155** |
 
 ## ⭐ Quality by script
 
@@ -50,9 +51,10 @@ Each script's tests are scored against [`docs/maintenance/quality/themes/quality
 | [PR size](../../../../src/sh/git/git_validate_num_file_changes.sh) | Independent review | 10 | 12 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | **A · 10/10** | — |
 | [PR title](../../../../src/sh/git/git_validate_pr_title.sh) | Independent review | 3 | 14 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | **A · 10/10** | — |
 | [Risk level](../../../../src/sh/git/git_validate_risk_level.sh) | Independent review | 5 | 22 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | **A · 10/10** | — |
+| [Repo init](../../../../src/sh/init_repo_from_template.sh) | Independent review | 9 | 16 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | **A · 10/10** | — |
 | [`shell_utils.sh`](../../../../src/sh/shell_utils.sh) | Independent review | 5 | 13 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | **A · 10/10** | — |
 | [`Makefile`](../../../../Makefile) | Independent review | 2 | 2 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | **A · 10/10** | — |
-| [Every script's structure](../../../../tests/src/sh/test_script_structure.py) | Independent review | 4 | 11 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | **A · 10/10** | — |
+| [Every script's structure](../../../../tests/src/sh/test_script_structure.py) | Independent review | 4 | 12 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | **A · 10/10** | — |
 | [Every ADR's fields](../../../../tests/docs/adr/test_adrs.py) | Independent review | 4 | 7 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | **A · 10/10** | — |
 | [Markdown quality audit](../../../../tests/docs/maintenance/quality/test_quality_audit_markdown_files.py) | Independent review | 4 | 10 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | **A · 10/10** | — |
 | [Every tracked file's header](../../../../tests/test_file_metadata_headers.py) | Independent review | 2 | 4 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | **A · 10/10** | — |
