@@ -1,5 +1,5 @@
 #!/bin/bash
-# version: 1.0.3
+# version: 1.0.4
 # created: 2026-12-18
 # updated: 2026-12-20
 set -euo pipefail  # Fail fast, including on unset variables and errors anywhere in a pipeline.
@@ -26,12 +26,11 @@ PR_AUTHOR="${2:?Required: login of the PR author (arg 2)}"
 ALLOWED_RISK_LEVELS=("low-risk" "medium-risk" "high-risk")
 # where ADRs live; CI checks out the PR's merge commit, so an ADR added in the same PR is found here
 ADR_LOG_DIR="${ADR_LOG_DIR:-docs/adr/log}"
-# this repo as "owner/name", which GitHub Actions sets, so a full link to an ADR must point here, not at another repo
+# this repo as "owner/name", which GitHub Actions sets; when unset, only relative ADR links count
 GITHUB_REPOSITORY="${GITHUB_REPOSITORY-}"
-# a markdown link's target, such as "docs/adr/log/0001_x.md" in "[ADR 0001](docs/adr/log/0001_x.md)"
-LINK_TARGET_PATTERN='\]\([^)[:space:]]+\)'
-# an ADR's path in this repo, with the file name, such as "0001_x.md", in group 2
-ADR_PATH_PATTERN='^(\./|/)?docs/adr/log/([0-9]{4}_[^/]+\.md)$'
+# an ADR link in this repo, relative or a full GitHub URL into this repo on any branch, with the file name in group 2:
+# "docs/adr/log/0001_x.md" or "https://github.com/<this repo>/blob/main/docs/adr/log/0001_x.md#why"
+ADR_LINK_PATTERN="^(\./|/|https://github\.com/${GITHUB_REPOSITORY//./\\.}/blob/.+/)?docs/adr/log/([0-9]{4}_[^/#]+\.md)(#.*)?$"
 # a line, or bullet, giving the reason a high-risk PR needs no ADR, such as "ADR not needed: a one-off rename"
 ADR_NOT_NEEDED_PATTERN='^[[:space:]]*(- )?ADR not needed:[[:space:]]*[^[:space:]]'
 
@@ -60,28 +59,13 @@ check_risk_level() {
     print_section_header "${INFO}" "SUCCESS: the PR ticks one risk level."
 }
 
-# Print a link target's path within this repo: itself if relative, the part after the ref if it's a full
-# GitHub URL to this repo, or nothing if it points anywhere else
-# Usage: path_in_this_repo <link target>
-path_in_this_repo() {
-    local TARGET="${1%%#*}" PREFIX="https://github.com/${GITHUB_REPOSITORY}/blob/"
-    if [[ "${TARGET}" != *://* ]]; then
-        echo "${TARGET}"
-    elif [[ -n "${GITHUB_REPOSITORY}" && "${TARGET}" == "${PREFIX}"* ]]; then
-        # drop the ref, such as "main/", leaving "docs/adr/log/0001_x.md"
-        echo "docs/${TARGET#"${PREFIX}"*/docs/}"
-    fi
-}
-
 # Exit 0 if the body links at least one ADR in this repo whose file exists in ADR_LOG_DIR
 links_an_existing_adr() {
-    local TARGET ADR_PATH
+    local TARGET
+    # each markdown link's target, such as "docs/adr/log/0001_x.md" from "[ADR 0001](docs/adr/log/0001_x.md)"
     while IFS= read -r TARGET; do
-        ADR_PATH="$(path_in_this_repo "${TARGET:2:${#TARGET}-3}")"
-        if [[ "${ADR_PATH}" =~ ${ADR_PATH_PATTERN} && -f "${ADR_LOG_DIR}/${BASH_REMATCH[2]}" ]]; then
-            return 0
-        fi
-    done < <(grep -oE "${LINK_TARGET_PATTERN}" <<< "${PR_BODY}" || true)
+        [[ "${TARGET}" =~ ${ADR_LINK_PATTERN} && -f "${ADR_LOG_DIR}/${BASH_REMATCH[2]}" ]] && return 0
+    done < <(grep -oE '\]\([^)[:space:]]+\)' <<< "${PR_BODY}" | sed -E 's/^\]\(|\)$//g')
     return 1
 }
 
