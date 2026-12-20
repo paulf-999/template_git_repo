@@ -1,4 +1,4 @@
-# version: 1.0.2
+# version: 1.0.3
 # created: 2026-12-18
 # updated: 2026-12-20
 """Tests for the PR risk-level check: one level ticked, an ADR or reason if high-risk, and a Dependabot skip."""
@@ -24,13 +24,14 @@ def risk_section(low=" ", medium=" ", high=" "):
     )
 
 
-def run_check(body, author="a-contributor", adr_log_dir=None):
+def run_check(body, author="a-contributor", env_overrides=None):
     """Run the risk-level check on the given PR body and author, and return the full result."""
-    env = {**os.environ, "ADR_LOG_DIR": str(adr_log_dir)} if adr_log_dir else None
+    # CI sets GITHUB_REPOSITORY, so drop it unless a test sets its own, keeping every run the same
+    env = {key: value for key, value in os.environ.items() if key != "GITHUB_REPOSITORY"}
     return subprocess.run(
         ["bash", str(SCRIPT), body, author],
         cwd=REPO_ROOT,
-        env=env,
+        env={**env, **(env_overrides or {})},
         capture_output=True,
         text=True,
         check=False,
@@ -104,21 +105,30 @@ def test_a_high_risk_pr_links_an_adr_or_says_why_not(extra, medium, high, expect
     assert result.returncode == expected_code, f"expected exit {expected_code}: {result.stdout}{result.stderr}"
 
 
-# MoSCoW: Must — a high-risk PR can't pass on a link to an ADR that doesn't exist
+# MoSCoW: Must — a high-risk PR can't pass on a link to an ADR that doesn't exist, or that lives in another repo
 @pytest.mark.parametrize(
     ("link", "expected_code"),
     [
         pytest.param("docs/adr/log/0001_rename.md", 0, id="relative_link_to_existing_adr_passes"),
         pytest.param(
-            "https://github.com/org/repo/blob/main/docs/adr/log/0001_rename.md", 0, id="full_url_to_existing_adr_passes"
+            "https://github.com/org/repo/blob/feature/x/docs/adr/log/0001_rename.md#why",
+            0,
+            id="full_url_into_this_repo_passes",
+        ),
+        pytest.param(
+            "https://github.com/other/repo/blob/main/docs/adr/log/0001_rename.md",
+            1,
+            id="full_url_to_another_repo_fails",
         ),
         pytest.param("docs/adr/log/0002_missing.md", 1, id="link_to_missing_adr_fails"),
         pytest.param("docs/adr/log/README.md", 1, id="link_to_the_log_not_an_adr_fails"),
+        pytest.param("docs/elsewhere/docs/adr/log/0001_rename.md", 1, id="adr_name_under_another_path_fails"),
     ],
 )
 def test_a_high_risk_adr_link_must_point_at_an_adr_that_exists(tmp_path, link, expected_code):
-    """A linked ADR counts only if its file exists in the ADR log."""
+    """A linked ADR counts only if it's in this repo and its file exists in the ADR log."""
     (tmp_path / "0001_rename.md").write_text("# ADR 0001: rename\n")
     (tmp_path / "README.md").write_text("# ADR Log\n")
-    result = run_check(risk_section(high="x") + f"\nSee [ADR]({link}).\n", adr_log_dir=tmp_path)
+    env = {"ADR_LOG_DIR": str(tmp_path), "GITHUB_REPOSITORY": "org/repo"}
+    result = run_check(risk_section(high="x") + f"\nSee [ADR]({link}).\n", env_overrides=env)
     assert result.returncode == expected_code, f"expected exit {expected_code}: {result.stdout}{result.stderr}"
