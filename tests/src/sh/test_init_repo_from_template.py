@@ -1,9 +1,8 @@
-# version: 1.0.3
+# version: 1.0.4
 # created: 2026-12-18
 # updated: 2026-12-20
 """Tests for the script that fills the template placeholders in CODEOWNERS, CLAUDE.md, README.md and the PR template."""
 
-import re
 import subprocess
 
 import pytest
@@ -11,8 +10,6 @@ from _git_repo import isolated_git_repo
 from _paths import REPO_ROOT, SCRIPTS_DIR
 
 SCRIPT = SCRIPTS_DIR / "init_repo_from_template.sh"
-# the ADR link the script repoints, read from the script so the tests never hold their own copy
-ADR_TEMPLATE_LINK = re.search(r'^ADR_TEMPLATE_LINK="(.+)"$', SCRIPT.read_text(), flags=re.MULTILINE).group(1)
 # the template's placeholders, kept here so the tests still pass after the script has run on this repo
 TEMPLATE_FILES = {
     ".github/CODEOWNERS": "*                 @your-org/your-team\ndocs/             @your-org/your-team\n",
@@ -21,7 +18,9 @@ TEMPLATE_FILES = {
         "<!-- TODO: what this repo does, who uses it, and anything Claude keeps getting wrong here -->\n"
     ),
     "README.md": "<!-- version: 2.1.4 -->\n# 🧩 Template Git Repo\n\nTemplate text.\n",
-    ".github/pull_request_template.md": f"**[:scroll: ADR Needed?]({ADR_TEMPLATE_LINK})**\n",
+    ".github/pull_request_template.md": (
+        "**[:scroll: ADR Needed?](https://github.com/paulf-999/template_git_repo/blob/main/docs/adr/adr_template.md)**\n"
+    ),
 }
 FILES = list(TEMPLATE_FILES)
 OWNER = "paulf-999"
@@ -145,10 +144,13 @@ def test_changed_readme_is_left_alone(repo):
         pytest.param("https://github.com/acme/widgets.git", "acme/widgets", id="https_remote"),
         pytest.param("git@github.com:acme/widgets.git", "acme/widgets", id="ssh_remote"),
         pytest.param(None, "paulf-999/template_git_repo", id="no_remote_leaves_the_link"),
+        pytest.param(
+            "https://gitlab.com/acme/widgets.git", "paulf-999/template_git_repo", id="gitlab_remote_leaves_the_link"
+        ),
     ],
 )
 def test_adr_link_points_at_the_new_repo(repo, remote, expected_repo):
-    """The PR template's ADR link names the repo from git's origin remote, and stays as it was with no remote."""
+    """The PR template's ADR link names the repo from a GitHub origin remote, and stays as it was otherwise."""
     path, env = repo
     if remote:
         subprocess.run(["git", "remote", "add", "origin", remote], cwd=path, env=env, check=True)
@@ -158,11 +160,18 @@ def test_adr_link_points_at_the_new_repo(repo, remote, expected_repo):
     assert link in contents(path)[".github/pull_request_template.md"], f"expected the ADR link to name {expected_repo}"
 
 
-# MoSCoW: Should — the script's ADR link must match the real PR template's, or the repoint silently does nothing
-def test_adr_link_matches_the_pr_template():
-    """The real PR template links the script's ADR template, under this repo's name or the template's."""
-    template = (REPO_ROOT / ".github/pull_request_template.md").read_text()
-    # a new repo's template names its own owner/repo once the script has run, so allow any in that spot
-    pattern = re.escape(ADR_TEMPLATE_LINK).replace(re.escape("paulf-999/template_git_repo"), "[^/]+/[^/]+")
-    assert re.search(pattern, template), f"the PR template should link {ADR_TEMPLATE_LINK}"
+# MoSCoW: Should — the real PR template's link must be one the script finds, or the repoint silently does nothing
+def test_real_pr_template_link_is_repointed(repo):
+    """Run on a copy of this repo's real PR template, the script points its ADR link at the new repo."""
+    path, env = repo
+    (path / ".github/pull_request_template.md").write_text((REPO_ROOT / ".github/pull_request_template.md").read_text())
+    subprocess.run(
+        ["git", "remote", "add", "origin", "https://github.com/acme/widgets.git"], cwd=path, env=env, check=True
+    )
+    result = run_script(path, env, OWNER, NAME, DESCRIPTION)
+    assert result.returncode == 0, result.stderr
+    link = "https://github.com/acme/widgets/blob/main/docs/adr/adr_template.md"
+    assert link in contents(path)[".github/pull_request_template.md"], (
+        "the real template's ADR link should be repointed"
+    )
     assert (REPO_ROOT / "docs/adr/adr_template.md").is_file(), "the linked ADR template should exist"

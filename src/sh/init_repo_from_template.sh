@@ -1,5 +1,5 @@
 #!/bin/bash
-# version: 1.0.1
+# version: 1.0.2
 # created: 2026-12-18
 # updated: 2026-12-20
 set -euo pipefail  # Fail fast, including on unset variables and errors anywhere in a pipeline.
@@ -28,8 +28,9 @@ CODEOWNERS_PLACEHOLDER="@your-org/your-team"
 CLAUDE_NAME_PLACEHOLDER="<project_name>"
 CLAUDE_TODO_PLACEHOLDER="<!-- TODO: what this repo does, who uses it, and anything Claude keeps getting wrong here -->"
 README_TEMPLATE_TITLE="# 🧩 Template Git Repo"
-# a full URL, since PR descriptions can't use relative links, so a new repo repoints it at its own copy
-ADR_TEMPLATE_LINK="https://github.com/paulf-999/template_git_repo/blob/main/docs/adr/adr_template.md"
+# the PR template's ADR link is a full URL, since PR descriptions can't use relative links, so it is read from
+# the template itself, whichever repo it names, and repointed at this repo's copy
+ADR_LINK_PATTERN='https://github\.com/[^/]+/[^/]+/blob/[^/)]+/docs/adr/adr_template\.md'
 
 TODAY="$(date +%Y-%m-%d)"
 
@@ -117,13 +118,18 @@ github_repo_from_origin() {
 
 # Point the PR template's ADR link at this repo's ADR template, or leave it when origin isn't on GitHub
 point_adr_link_at_this_repo() {
-    local REPO
+    local REPO CURRENT_LINK
     REPO="$(github_repo_from_origin)"
     if [[ -z "${REPO}" ]]; then
-        log_message "${WARNING}" "No GitHub origin remote, so ${PR_TEMPLATE_FILE}'s ADR link still points at template_git_repo." false
+        log_message "${WARNING}" "No GitHub origin remote, so ${PR_TEMPLATE_FILE}'s ADR link is left as it is." false
         return 0
     fi
-    replace_in_file "${PR_TEMPLATE_FILE}" "${ADR_TEMPLATE_LINK}" "https://github.com/${REPO}/blob/main/docs/adr/adr_template.md"
+    CURRENT_LINK="$(grep -oE "${ADR_LINK_PATTERN}" "${PR_TEMPLATE_FILE}" | head -n 1 || true)"
+    if [[ -z "${CURRENT_LINK}" ]]; then
+        log_message "${WARNING}" "${PR_TEMPLATE_FILE} has no ADR template link, so there is nothing to repoint." false
+        return 0
+    fi
+    replace_in_file "${PR_TEMPLATE_FILE}" "${CURRENT_LINK}" "https://github.com/${REPO}/blob/main/docs/adr/adr_template.md"
 }
 
 #=======================================================================
