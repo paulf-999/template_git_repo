@@ -1,0 +1,35 @@
+---
+# version: 1.0.0
+# created: 2026-12-18
+# updated: 2026-12-18
+# Check the PR description ticks exactly one risk level, rerunning when the description is edited
+name: PR description
+
+on:
+    pull_request:
+        branches: [main]
+        types: [opened, edited, reopened, synchronize]
+
+permissions:
+    contents: read
+
+# Cancel an older run on the same PR when it changes again
+concurrency:
+    group: pr-description-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    risk_level:
+        name: 'Risk level: check the PR states one'
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+              with:
+                  persist-credentials: false
+            # Passed through env, not ${{ }} in the script, so a crafted PR body can't inject shell
+            - name: Validate the ticked risk level
+              env:
+                  PR_BODY: ${{ github.event.pull_request.body }}
+                  PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+              run: src/sh/git/git_validate_risk_level.sh "${PR_BODY}" "${PR_AUTHOR}"
