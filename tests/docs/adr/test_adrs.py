@@ -1,12 +1,12 @@
-# version: 1.0.0
+# version: 1.0.1
 # created: 2026-12-18
-# updated: 2026-12-18
+# updated: 2026-12-20
 """Tests that every ADR in docs/adr/log/ states a Status and an allowed Risk level, so a record can't skip either."""
 
 import re
 
 import pytest
-from _paths import REPO_ROOT
+from _paths import REPO_ROOT, SCRIPTS_DIR
 
 ADR_DIR = REPO_ROOT / "docs" / "adr" / "log"
 # a "- **Field:** value" line, where the Risk Level label matches either case but the value must be lowercase
@@ -46,3 +46,21 @@ def test_adr_log_lists_every_adr():
 def test_field_patterns_accept_only_allowed_values(text, expected):
     """A Status and Risk Level from the allowed lists match, and any other value doesn't."""
     assert bool(STATUS.search(text) and RISK_LEVEL.search(text)) is expected, f"unexpected result for: {text!r}"
+
+
+# MoSCoW: Should — the ADR guide and this test must offer the risk check's levels, so an ADR can't pick another
+def test_adr_guide_and_test_offer_the_risk_checks_levels():
+    """The risk levels in the ADR guide's table and in RISK_LEVEL match the risk check's ALLOWED_RISK_LEVELS."""
+    script = (SCRIPTS_DIR / "git" / "git_validate_risk_level.sh").read_text()
+    allowed = re.search(r"^ALLOWED_RISK_LEVELS=\((.*)\)$", script, flags=re.MULTILINE)
+    assert allowed, "the risk check has no ALLOWED_RISK_LEVELS=(...) line"
+    script_levels = re.findall(r'"([^"]+)"', allowed.group(1))
+    # the guide's table row for Risk Level, whose second cell lists each level in backticks
+    guide = (REPO_ROOT / "docs" / "adr" / "README.md").read_text()
+    row = re.search(r"^\| \S+ Risk Level \| ([^|]+) \|", guide, flags=re.MULTILINE)
+    assert row, "the ADR guide has no Risk Level row in its table"
+    guide_levels = re.findall(r"`([^`]+)`", row.group(1))
+    # the values in RISK_LEVEL's last group, such as (low-risk|medium-risk|high-risk)
+    test_levels = re.search(r"\(([^()]+)\)\$$", RISK_LEVEL.pattern).group(1).split("|")
+    assert guide_levels == script_levels, f"guide levels {guide_levels}, risk check levels {script_levels}"
+    assert test_levels == script_levels, f"RISK_LEVEL levels {test_levels}, risk check levels {script_levels}"

@@ -1,13 +1,13 @@
 #!/bin/bash
-# version: 1.0.1
+# version: 1.0.2
 # created: 2026-12-18
-# updated: 2026-12-18
+# updated: 2026-12-20
 set -euo pipefail  # Fail fast, including on unset variables and errors anywhere in a pipeline.
 
-# Description: Fail a PR whose body doesn't tick exactly one allowed risk level, or ticks high-risk with no ADR link
-#              or "ADR not needed:" reason, unless Dependabot opened it
-# Usage: src/sh/git/git_validate_risk_level.sh "<pr body>" "<pr author>" (run from the repo root, with the body from
-#        the PR event, so no checkout of the PR is needed)
+# Description: Fail a PR whose body doesn't tick exactly one allowed risk level, or ticks high-risk with no link to an
+#              existing ADR or "ADR not needed:" reason, unless Dependabot opened it
+# Usage: src/sh/git/git_validate_risk_level.sh "<pr body>" "<pr author>" (run from the root of the PR's checkout,
+#        with the body from the PR event, so a linked ADR is looked for in the PR's own files)
 
 # Load reusable shell script vars & functions
 source src/sh/shell_utils.sh
@@ -24,8 +24,10 @@ PR_BODY="${1-}"
 PR_AUTHOR="${2:?Required: login of the PR author (arg 2)}"
 # the risk levels a PR can tick, matching the PR template's Risk Level section
 ALLOWED_RISK_LEVELS=("low-risk" "medium-risk" "high-risk")
-# a markdown link to an ADR, such as "[ADR 0001](docs/adr/log/0001_x.md)"
-ADR_LINK_PATTERN='\]\([^)]*docs/adr/log/[^)]+\)'
+# where ADRs live; CI checks out the PR's merge commit, so an ADR added in the same PR is found here
+ADR_LOG_DIR="${ADR_LOG_DIR:-docs/adr/log}"
+# a markdown link to an ADR, such as "[ADR 0001](docs/adr/log/0001_x.md)" or a full GitHub URL ending the same way
+ADR_LINK_PATTERN='\]\([^)]*docs/adr/log/[0-9]{4}_[^)#]+\.md(#[^)]*)?\)'
 # a line, or bullet, giving the reason a high-risk PR needs no ADR, such as "ADR not needed: a one-off rename"
 ADR_NOT_NEEDED_PATTERN='^[[:space:]]*(- )?ADR not needed:[[:space:]]*[^[:space:]]'
 
@@ -54,14 +56,24 @@ check_risk_level() {
     print_section_header "${INFO}" "SUCCESS: the PR ticks one risk level."
 }
 
-# Exit 1 if high-risk is ticked but the body neither links an ADR nor says why it needs none
+# Exit 0 if the body links at least one ADR whose file exists in ADR_LOG_DIR
+links_an_existing_adr() {
+    local ADR_FILE
+    # take each linked ADR's file name, such as 0001_x.md, from the end of its link
+    while IFS= read -r ADR_FILE; do
+        [[ -n "${ADR_FILE}" && -f "${ADR_LOG_DIR}/${ADR_FILE}" ]] && return 0
+    done < <(grep -oE "${ADR_LINK_PATTERN}" <<< "${PR_BODY}" | grep -oE '[0-9]{4}_[^/)#]+\.md')
+    return 1
+}
+
+# Exit 1 if high-risk is ticked but the body neither links an existing ADR nor says why it needs none
 check_adr_for_high_risk() {
     grep -qiE "$(ticked_level_pattern "high-risk")" <<< "${PR_BODY}" || return 0
-    if grep -qE -e "${ADR_LINK_PATTERN}" -e "${ADR_NOT_NEEDED_PATTERN}" <<< "${PR_BODY}"; then
+    if links_an_existing_adr || grep -qE "${ADR_NOT_NEEDED_PATTERN}" <<< "${PR_BODY}"; then
         print_section_header "${INFO}" "SUCCESS: the high-risk PR links an ADR or says why not."
         return 0
     fi
-    print_section_header "${ERROR}" "ERROR: the PR ticks high-risk but neither links an ADR nor says why not."
+    print_section_header "${ERROR}" "ERROR: the PR ticks high-risk but neither links an ADR that exists nor says why not."
     echo "Link its ADR in docs/adr/log/ as a markdown link, or add a line starting 'ADR not needed:' and the reason."
     exit 1
 }

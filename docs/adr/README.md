@@ -1,6 +1,6 @@
-<!-- version: 1.0.0 -->
+<!-- version: 1.0.1 -->
 <!-- created: 2026-12-18 -->
-<!-- updated: 2026-12-18 -->
+<!-- updated: 2026-12-20 -->
 # 📜 Architecture Decision Records (ADRs)
 
 For anyone contributing to a repo made from this template: what an architecture decision record (ADR) is and how to add one.
@@ -23,7 +23,7 @@ A short page that records one lasting decision and why it was made. It sits besi
 ## 🧭 When to Write One
 
 - ✅ **Write One:** for a rule or design others must follow, such as a CI check or a repo convention.
-- 🔴 **High-Risk PRs:** a CI check fails a high-risk PR unless its description links an ADR in [`log/`](log/) or has a line starting `ADR not needed:` with a reason.
+- 🔴 **High-Risk PRs:** a CI check fails a high-risk PR unless its description links an existing ADR in [`log/`](log/) or has a line starting `ADR not needed:` with a reason.
 - ⏭️ **Skip It:** for a one-off fix, or a choice that only affects your own PR.
 
 ## ✍️ How to Add One

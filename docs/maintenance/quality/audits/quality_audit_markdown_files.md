@@ -1,6 +1,6 @@
-<!-- version: 1.0.32 -->
+<!-- version: 1.0.33 -->
 <!-- created: 2026-10-31 -->
-<!-- updated: 2026-12-18 -->
+<!-- updated: 2026-12-20 -->
 # 📊 Markdown Quality Audit
 
 For maintainers of this template: how good each markdown doc is, scored out of 10.
@@ -42,4 +42,4 @@ Each doc is scored against [`docs/maintenance/quality/themes/quality_themes_mark
 | [Tests audit](quality_audit_test_files.md) | Independent review | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | **A · 10/10** | — |
 | [ADR guide](../../../adr/README.md) | Independent review | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | **A · 10/10** | — |
 | [ADR log](../../../adr/log/README.md) | Independent review | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | **A · 10/10** | — |
-| [ADR template](../../../adr/adr_template.md) | Independent review | ✅ 2 | ✅ 2 | 🟡 1 | 🟡 1 | ✅ 2 | **B · 8/10** | Clarity: Risk Level isn't defined or linked, and step 5 doesn't say a test enforces the log row; Maintainability: the Risk Level placeholder copies the full list of allowed values |
+| [ADR template](../../../adr/adr_template.md) | Independent review | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | ✅ 2 | **A · 10/10** | — |
