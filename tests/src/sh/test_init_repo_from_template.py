@@ -1,4 +1,4 @@
-# version: 1.0.1
+# version: 1.0.2
 # created: 2026-12-18
 # updated: 2026-12-20
 """Tests for the script that fills the template placeholders in CODEOWNERS, CLAUDE.md, README.md and the PR template."""
@@ -81,8 +81,9 @@ def test_second_run_changes_nothing(repo):
         ("@paulf-999", NAME, DESCRIPTION),
         (OWNER, "Databricks-Lakehouse", DESCRIPTION),
         (OWNER, NAME, ""),
+        (OWNER, NAME, "Line one\nLine two"),
     ],
-    ids=["missing description", "owner with @", "name not snake_case", "empty description"],
+    ids=["missing description", "owner with @", "name not snake_case", "empty description", "multi-line description"],
 )
 def test_bad_arguments_fail_without_changes(repo, args):
     """Missing or invalid arguments exit non-zero and leave every file untouched."""
@@ -112,6 +113,26 @@ def test_missing_file_fails_without_changes(repo):
     result = run_script(path, env, OWNER, NAME, DESCRIPTION)
     assert result.returncode != 0, "a missing file should fail"
     assert (path / ".github/CODEOWNERS").read_text() == before, "CODEOWNERS should be untouched"
+
+
+# MoSCoW: Should — a GitHub team can own the repo, not just a user
+def test_team_owner_is_written_to_codeowners(repo):
+    """An org/team owner lands in CODEOWNERS with an @ in front."""
+    path, env = repo
+    result = run_script(path, env, "acme/data-team", NAME, DESCRIPTION)
+    assert result.returncode == 0, result.stderr
+    assert "@acme/data-team" in contents(path)[".github/CODEOWNERS"], "CODEOWNERS should name the team"
+
+
+# MoSCoW: Should — a README someone has already rewritten is never overwritten
+def test_changed_readme_is_left_alone(repo):
+    """With the template's README title gone, README.md stays exactly as it was."""
+    path, env = repo
+    readme = "# my_repo\n\nAlready written by hand.\n"
+    (path / "README.md").write_text(readme)
+    result = run_script(path, env, OWNER, NAME, DESCRIPTION)
+    assert result.returncode == 0, result.stderr
+    assert contents(path)["README.md"] == readme, "a changed README should be left alone"
 
 
 # MoSCoW: Should — a new repo's PR template links its own ADR template, not template_git_repo's
