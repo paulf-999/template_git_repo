@@ -46,6 +46,6 @@ Choose one:
 - [ ] 🟡 **Medium-Risk**: Some: others rely on it, but a revert fully undoes the harm. E.g., a new column or a fix to one model.
 - [ ] 🔴 **High-Risk**: Lasting: a revert won't fully undo it, or it breaks others' work. E.g., a renamed column or sensitive data.
 
-**:scroll: ADR Needed?** (Architecture Decision Record)
+**[:scroll: ADR Needed?](https://github.com/paulf-999/template_git_repo/blob/main/docs/adr/adr_template.md)** (Architecture Decision Record)
 
 [Medium- or High-Risk change? Consider adding an ADR for it, following the ADR guide in `docs/adr/README.md`, or write "ADR not needed:" and why.]

@@ -1,7 +1,7 @@
-# version: 1.0.0
+# version: 1.0.1
 # created: 2026-12-18
-# updated: 2026-12-18
-"""Tests for the script that replaces the template placeholders in CODEOWNERS, CLAUDE.md and README.md."""
+# updated: 2026-12-20
+"""Tests for the script that fills the template placeholders in CODEOWNERS, CLAUDE.md, README.md and the PR template."""
 
 import subprocess
 
@@ -18,6 +18,7 @@ TEMPLATE_FILES = {
         "<!-- TODO: what this repo does, who uses it, and anything Claude keeps getting wrong here -->\n"
     ),
     "README.md": "<!-- version: 2.1.4 -->\n# 🧩 Template Git Repo\n\nTemplate text.\n",
+    ".github/pull_request_template.md": "**[:scroll: ADR Needed?](https://github.com/paulf-999/template_git_repo/blob/main/docs/adr/adr_template.md)**\n",
 }
 FILES = list(TEMPLATE_FILES)
 OWNER = "paulf-999"
@@ -27,7 +28,7 @@ DESCRIPTION = "A small Databricks lakehouse on AWS, built to learn the platform.
 
 @pytest.fixture
 def repo(tmp_path):
-    """Create a repo holding the three template files the script edits, with their placeholders."""
+    """Create a repo holding the four template files the script edits, with their placeholders."""
     env = isolated_git_repo(tmp_path)
     for path, text in TEMPLATE_FILES.items():
         (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
@@ -111,3 +112,23 @@ def test_missing_file_fails_without_changes(repo):
     result = run_script(path, env, OWNER, NAME, DESCRIPTION)
     assert result.returncode != 0, "a missing file should fail"
     assert (path / ".github/CODEOWNERS").read_text() == before, "CODEOWNERS should be untouched"
+
+
+# MoSCoW: Should — a new repo's PR template links its own ADR template, not template_git_repo's
+@pytest.mark.parametrize(
+    ("remote", "expected_repo"),
+    [
+        pytest.param("https://github.com/acme/widgets.git", "acme/widgets", id="https_remote"),
+        pytest.param("git@github.com:acme/widgets.git", "acme/widgets", id="ssh_remote"),
+        pytest.param(None, "paulf-999/template_git_repo", id="no_remote_leaves_the_link"),
+    ],
+)
+def test_adr_link_points_at_the_new_repo(repo, remote, expected_repo):
+    """The PR template's ADR link names the repo from git's origin remote, and stays as it was with no remote."""
+    path, env = repo
+    if remote:
+        subprocess.run(["git", "remote", "add", "origin", remote], cwd=path, env=env, check=True)
+    result = run_script(path, env, OWNER, NAME, DESCRIPTION)
+    assert result.returncode == 0, result.stderr
+    link = f"https://github.com/{expected_repo}/blob/main/docs/adr/adr_template.md"
+    assert link in contents(path)[".github/pull_request_template.md"], f"expected the ADR link to name {expected_repo}"

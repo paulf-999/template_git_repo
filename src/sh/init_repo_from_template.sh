@@ -1,10 +1,11 @@
 #!/bin/bash
-# version: 1.0.0
+# version: 1.0.1
 # created: 2026-12-18
-# updated: 2026-12-18
+# updated: 2026-12-20
 set -euo pipefail  # Fail fast, including on unset variables and errors anywhere in a pipeline.
 
-# Description: Replaces the template placeholders in CODEOWNERS, CLAUDE.md and README.md for a new repo
+# Description: Replaces the template placeholders in CODEOWNERS, CLAUDE.md, README.md and the PR template's ADR link
+#              for a new repo
 # Usage: src/sh/init_repo_from_template.sh <owner_handle> <project_name> "<one-line description>" (run from the repo root)
 
 # Load reusable shell script vars & functions
@@ -20,12 +21,15 @@ trap handle_interruption SIGINT
 CODEOWNERS_FILE=".github/CODEOWNERS"
 CLAUDE_FILE="CLAUDE.md"
 README_FILE="README.md"
+PR_TEMPLATE_FILE=".github/pull_request_template.md"
 
 # placeholders the template ships with
 CODEOWNERS_PLACEHOLDER="@your-org/your-team"
 CLAUDE_NAME_PLACEHOLDER="<project_name>"
 CLAUDE_TODO_PLACEHOLDER="<!-- TODO: what this repo does, who uses it, and anything Claude keeps getting wrong here -->"
 README_TEMPLATE_TITLE="# 🧩 Template Git Repo"
+# a full URL, since PR descriptions can't use relative links, so a new repo repoints it at its own copy
+ADR_TEMPLATE_LINK="https://github.com/paulf-999/template_git_repo/blob/main/docs/adr/adr_template.md"
 
 TODAY="$(date +%Y-%m-%d)"
 
@@ -60,7 +64,7 @@ validate_args() {
 # Stop unless every file the script edits exists, so it never half-updates a repo
 check_files_exist() {
     local FILE
-    for FILE in "${CODEOWNERS_FILE}" "${CLAUDE_FILE}" "${README_FILE}"; do
+    for FILE in "${CODEOWNERS_FILE}" "${CLAUDE_FILE}" "${README_FILE}" "${PR_TEMPLATE_FILE}"; do
         if ! file_exists "${FILE}"; then
             log_message "${ERROR}" "Missing ${FILE}: run this from the root of a repo made from template_git_repo."
             exit 1
@@ -101,6 +105,27 @@ write_readme() {
     log_message "${INFO}" "Updated ${README_FILE}." false
 }
 
+# Print this repo's "owner/name" from git's origin remote, or nothing if origin isn't on GitHub
+github_repo_from_origin() {
+    local URL
+    URL="$(git remote get-url origin 2>/dev/null || true)"
+    # an HTTPS or SSH remote, such as "https://github.com/org/repo.git" or "git@github.com:org/repo.git"
+    if [[ "${URL}" =~ ^(https://github\.com/|git@github\.com:)([^/]+/[^/]+)$ ]]; then
+        echo "${BASH_REMATCH[2]%.git}"
+    fi
+}
+
+# Point the PR template's ADR link at this repo's ADR template, or leave it when origin isn't on GitHub
+point_adr_link_at_this_repo() {
+    local REPO
+    REPO="$(github_repo_from_origin)"
+    if [[ -z "${REPO}" ]]; then
+        log_message "${WARNING}" "No GitHub origin remote, so ${PR_TEMPLATE_FILE}'s ADR link still points at template_git_repo." false
+        return 0
+    fi
+    replace_in_file "${PR_TEMPLATE_FILE}" "${ADR_TEMPLATE_LINK}" "https://github.com/${REPO}/blob/main/docs/adr/adr_template.md"
+}
+
 #=======================================================================
 # Main script logic
 #=======================================================================
@@ -120,5 +145,6 @@ replace_in_file "${CODEOWNERS_FILE}" "${CODEOWNERS_PLACEHOLDER}" "@${OWNER}"
 replace_in_file "${CLAUDE_FILE}" "${CLAUDE_NAME_PLACEHOLDER}" "${PROJECT_NAME}"
 replace_in_file "${CLAUDE_FILE}" "${CLAUDE_TODO_PLACEHOLDER}" "${DESCRIPTION}"
 write_readme "${PROJECT_NAME}" "${DESCRIPTION}"
+point_adr_link_at_this_repo
 
 print_section_header "${DEBUG}" "Script execution completed." && echo
