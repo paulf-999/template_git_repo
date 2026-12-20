@@ -1,15 +1,18 @@
-# version: 1.0.2
+# version: 1.0.3
 # created: 2026-12-18
 # updated: 2026-12-20
 """Tests for the script that fills the template placeholders in CODEOWNERS, CLAUDE.md, README.md and the PR template."""
 
+import re
 import subprocess
 
 import pytest
 from _git_repo import isolated_git_repo
-from _paths import SCRIPTS_DIR
+from _paths import REPO_ROOT, SCRIPTS_DIR
 
 SCRIPT = SCRIPTS_DIR / "init_repo_from_template.sh"
+# the ADR link the script repoints, read from the script so the tests never hold their own copy
+ADR_TEMPLATE_LINK = re.search(r'^ADR_TEMPLATE_LINK="(.+)"$', SCRIPT.read_text(), flags=re.MULTILINE).group(1)
 # the template's placeholders, kept here so the tests still pass after the script has run on this repo
 TEMPLATE_FILES = {
     ".github/CODEOWNERS": "*                 @your-org/your-team\ndocs/             @your-org/your-team\n",
@@ -18,7 +21,7 @@ TEMPLATE_FILES = {
         "<!-- TODO: what this repo does, who uses it, and anything Claude keeps getting wrong here -->\n"
     ),
     "README.md": "<!-- version: 2.1.4 -->\n# 🧩 Template Git Repo\n\nTemplate text.\n",
-    ".github/pull_request_template.md": "**[:scroll: ADR Needed?](https://github.com/paulf-999/template_git_repo/blob/main/docs/adr/adr_template.md)**\n",
+    ".github/pull_request_template.md": f"**[:scroll: ADR Needed?]({ADR_TEMPLATE_LINK})**\n",
 }
 FILES = list(TEMPLATE_FILES)
 OWNER = "paulf-999"
@@ -153,3 +156,13 @@ def test_adr_link_points_at_the_new_repo(repo, remote, expected_repo):
     assert result.returncode == 0, result.stderr
     link = f"https://github.com/{expected_repo}/blob/main/docs/adr/adr_template.md"
     assert link in contents(path)[".github/pull_request_template.md"], f"expected the ADR link to name {expected_repo}"
+
+
+# MoSCoW: Should — the script's ADR link must match the real PR template's, or the repoint silently does nothing
+def test_adr_link_matches_the_pr_template():
+    """The real PR template links the script's ADR template, under this repo's name or the template's."""
+    template = (REPO_ROOT / ".github/pull_request_template.md").read_text()
+    # a new repo's template names its own owner/repo once the script has run, so allow any in that spot
+    pattern = re.escape(ADR_TEMPLATE_LINK).replace(re.escape("paulf-999/template_git_repo"), "[^/]+/[^/]+")
+    assert re.search(pattern, template), f"the PR template should link {ADR_TEMPLATE_LINK}"
+    assert (REPO_ROOT / "docs/adr/adr_template.md").is_file(), "the linked ADR template should exist"
