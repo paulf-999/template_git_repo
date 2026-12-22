@@ -1,6 +1,3 @@
-<!-- version: 1.0.1 -->
-<!-- created: 2026-10-31 -->
-<!-- updated: 2026-10-31 -->
 # 🔐 Security Policy
 
 For anyone who finds a security problem in this repo: how to report it privately, so it can be fixed before anyone else learns about it.

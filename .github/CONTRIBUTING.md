@@ -1,6 +1,3 @@
-<!-- version: 3.1.7 -->
-<!-- created: 2025-09-18 -->
-<!-- updated: 2026-12-20 -->
 # 🤝 Contributing
 
 For anyone contributing to this repo: the branch, commit and PR conventions to follow.

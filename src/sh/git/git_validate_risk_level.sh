@@ -1,7 +1,4 @@
 #!/bin/bash
-# version: 1.0.4
-# created: 2026-12-18
-# updated: 2026-12-20
 set -euo pipefail  # Fail fast, including on unset variables and errors anywhere in a pipeline.
 
 # Description: Fail a PR whose body doesn't tick exactly one allowed risk level, or ticks high-risk with no link to an

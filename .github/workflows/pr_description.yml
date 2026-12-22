@@ -1,7 +1,4 @@
 ---
-# version: 1.0.0
-# created: 2026-12-18
-# updated: 2026-12-18
 # Check the PR description ticks exactly one risk level, rerunning when the description is edited
 name: PR description
 

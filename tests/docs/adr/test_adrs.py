@@ -1,6 +1,3 @@
-# version: 1.0.1
-# created: 2026-12-18
-# updated: 2026-12-20
 """Tests that every ADR in docs/adr/log/ states a Status and an allowed Risk level, so a record can't skip either."""
 
 import re

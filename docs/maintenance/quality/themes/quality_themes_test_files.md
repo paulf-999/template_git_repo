@@ -1,6 +1,3 @@
-<!-- version: 3.0.10 -->
-<!-- created: 2026-10-31 -->
-<!-- updated: 2026-10-31 -->
 # 🧪 Test Quality Rubric
 
 For maintainers of this template: how to score the tests for each script out of 10, with a 10 meaning enough testing that stays easy to read, not the most tests.

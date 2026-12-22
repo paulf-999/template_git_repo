@@ -1,6 +1,3 @@
-<!-- version: 1.0.1 -->
-<!-- created: 2026-10-31 -->
-<!-- updated: 2026-10-31 -->
 # 📦 src
 
 For anyone opening this folder for the first time: what belongs here, and where to add new code.

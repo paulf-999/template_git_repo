@@ -1,6 +1,3 @@
-<!-- version: 1.0.0 -->
-<!-- created: 2026-10-31 -->
-<!-- updated: 2026-10-31 -->
 # Global Claude configuration
 
 <!-- Template for ~/.claude/CLAUDE.md: Claude loads it in every session, in every repo, so keep it lean and generic. Put project facts in each repo's own CLAUDE.md, and add a line here only when Claude repeatedly gets something wrong across repos. -->

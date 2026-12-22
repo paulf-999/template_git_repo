@@ -1,6 +1,3 @@
-<!-- version: 2.1.5 -->
-<!-- created: 2022-11-04 -->
-<!-- updated: 2026-12-18 -->
 # 🧩 Template Git Repo
 
 *Baseline for creating new internal repositories with consistent structure and standards.*

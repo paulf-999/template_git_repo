@@ -1,6 +1,3 @@
-<!-- version: 1.0.1 -->
-<!-- created: 2026-12-18 -->
-<!-- updated: 2026-12-20 -->
 # ADR NNNN: <decision summary>
 
 > **How to Use This Template**
