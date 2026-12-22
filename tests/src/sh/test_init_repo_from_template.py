@@ -1,6 +1,3 @@
-# version: 1.0.4
-# created: 2026-12-18
-# updated: 2026-12-20
 """Tests for the script that fills the template placeholders in CODEOWNERS, CLAUDE.md, README.md and the PR template."""
 
 import subprocess
@@ -17,7 +14,7 @@ TEMPLATE_FILES = {
         "# CLAUDE.md — <project_name>\n\n## Project\n\n"
         "<!-- TODO: what this repo does, who uses it, and anything Claude keeps getting wrong here -->\n"
     ),
-    "README.md": "<!-- version: 2.1.4 -->\n# 🧩 Template Git Repo\n\nTemplate text.\n",
+    "README.md": "# 🧩 Template Git Repo\n\nTemplate text.\n",
     ".github/pull_request_template.md": (
         "**[:scroll: ADR Needed?](https://github.com/paulf-999/template_git_repo/blob/main/docs/adr/adr_template.md)**\n"
     ),
@@ -59,8 +56,7 @@ def test_placeholders_are_replaced(repo):
     assert f"@{OWNER}" in files[".github/CODEOWNERS"], "CODEOWNERS should name the owner"
     assert f"# CLAUDE.md — {NAME}" in files["CLAUDE.md"], "CLAUDE.md title should use the project name"
     assert DESCRIPTION in files["CLAUDE.md"] and "<!-- TODO" not in files["CLAUDE.md"], "CLAUDE.md TODO not filled"
-    # [3:] skips the version, created and updated header lines the script writes first
-    assert files["README.md"].splitlines()[3:] == [f"# {NAME}", "", DESCRIPTION], "README should be title + description"
+    assert files["README.md"].splitlines() == [f"# {NAME}", "", DESCRIPTION], "README should be title + description"
 
 
 # MoSCoW: Must — the script must be safe to re-run

@@ -1,6 +1,3 @@
-# version: 4.1.4
-# created: 2026-10-31
-# updated: 2026-10-31
 """Checks docs/maintenance/quality/audits/quality_audit_test_files.md matches the test files and adds up."""
 
 import re

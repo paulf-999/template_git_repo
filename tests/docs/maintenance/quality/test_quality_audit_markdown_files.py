@@ -1,6 +1,3 @@
-# version: 1.3.0
-# created: 2026-10-31
-# updated: 2026-10-31
 """Checks the markdown files quality audit (quality_audit_markdown_files.md) lists every doc and adds up."""
 
 import os

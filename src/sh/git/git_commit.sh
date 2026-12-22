@@ -1,7 +1,4 @@
 #!/bin/bash
-# version: 1.3.2
-# created: 2025-10-14
-# updated: 2026-11-02
 set -euo pipefail  # Fail fast, including on unset variables and errors anywhere in a pipeline.
 
 # Description: Interactive commit helper that enforces "<type>(<scope>): <message>", where scope is the area of the repo changed

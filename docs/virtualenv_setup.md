@@ -1,6 +1,3 @@
-<!-- version: 1.0.6 -->
-<!-- created: 2025-09-18 -->
-<!-- updated: 2026-10-31 -->
 # 🐍 Virtual Environment Setup
 
 For anyone setting up this repo locally for the first time: how to create the Python virtualenv it needs.

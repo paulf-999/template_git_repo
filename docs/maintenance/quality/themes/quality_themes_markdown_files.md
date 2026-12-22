@@ -1,6 +1,3 @@
-<!-- version: 1.1.1 -->
-<!-- created: 2026-10-31 -->
-<!-- updated: 2026-10-31 -->
 # 📄 Markdown Quality Rubric
 
 For maintainers of this template: how to score each markdown doc out of 10, with a 10 meaning a doc that's short, correct and easy to follow, not the longest one.

@@ -1,7 +1,4 @@
 #!/bin/bash
-# version: 1.0.2
-# created: 2026-12-18
-# updated: 2026-12-20
 set -euo pipefail  # Fail fast, including on unset variables and errors anywhere in a pipeline.
 
 # Description: Replaces the template placeholders in CODEOWNERS, CLAUDE.md, README.md and the PR template's ADR link
@@ -32,7 +29,6 @@ README_TEMPLATE_TITLE="# 🧩 Template Git Repo"
 # the template itself, whichever repo it names, and repointed at this repo's copy
 ADR_LINK_PATTERN='https://github\.com/[^/]+/[^/]+/blob/[^/)]+/docs/adr/adr_template\.md'
 
-TODAY="$(date +%Y-%m-%d)"
 
 #=======================================================================
 # Functions
@@ -89,7 +85,7 @@ replace_in_file() {
     log_message "${INFO}" "Updated ${FILE}." false
 }
 
-# Swap the template README for a header, title and the description, only while it's still the template's
+# Swap the template README for a title and the description, only while it's still the template's
 write_readme() {
     local NAME="${1}" DESCRIPTION="${2}"
     if ! grep -qxF "${README_TEMPLATE_TITLE}" "${README_FILE}"; then
@@ -97,9 +93,6 @@ write_readme() {
         return 0
     fi
     printf '%s\n' \
-        "<!-- version: 1.0.0 -->" \
-        "<!-- created: ${TODAY} -->" \
-        "<!-- updated: ${TODAY} -->" \
         "# ${NAME}" \
         "" \
         "${DESCRIPTION}" > "${README_FILE}"

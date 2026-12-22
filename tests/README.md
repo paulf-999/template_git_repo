@@ -1,6 +1,3 @@
-<!-- version: 1.0.1 -->
-<!-- created: 2026-10-31 -->
-<!-- updated: 2026-11-02 -->
 # 🧪 tests
 
 For anyone opening this folder for the first time: how the tests are laid out, and where to add a new one.

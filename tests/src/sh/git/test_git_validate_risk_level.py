@@ -1,6 +1,3 @@
-# version: 1.0.3
-# created: 2026-12-18
-# updated: 2026-12-20
 """Tests for the PR risk-level check: one level ticked, an ADR or reason if high-risk, and a Dependabot skip."""
 
 import os

@@ -1,6 +1,3 @@
-<!-- version: 1.1.4 -->
-<!-- created: 2026-10-31 -->
-<!-- updated: 2026-10-31 -->
 # 🧪 Test Maintenance
 
 For maintainers of this template: how many tests to write, how to score them and when to delete them.

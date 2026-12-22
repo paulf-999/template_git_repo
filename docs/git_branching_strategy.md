@@ -1,6 +1,3 @@
-<!-- version: 2.0.2 -->
-<!-- created: 2022-11-04 -->
-<!-- updated: 2026-11-02 -->
 # 🌿 Git Branching Strategy
 
 For anyone contributing to a repo made from this template: which branches to use and how to name them.

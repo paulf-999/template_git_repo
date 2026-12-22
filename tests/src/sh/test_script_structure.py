@@ -1,6 +1,3 @@
-# version: 1.0.6
-# created: 2026-10-31
-# updated: 2026-11-02
 """Checks every script in src/sh/, shell_utils.sh and the bash script template follow the template's structure."""
 
 import re
@@ -17,7 +14,6 @@ LIBRARY_PATHS = sorted(SCRIPTS_DIR / name for name in LIBRARIES)
 # the parts of src/templates/bash_script_template.sh every script must keep, in this order
 REQUIRED_PARTS = [
     ("shebang", r"#!/bin/bash"),
-    ("version header", r"# version: \S+"),
     ("strict mode", r"set -euo pipefail\b.*"),
     ("description line", r"# Description: .+"),
     ("usage line", r"# Usage: .+"),
@@ -33,8 +29,7 @@ REQUIRED_PARTS = [
 LIBRARY_PARTS = [
     part
     for part in REQUIRED_PARTS
-    if part[0]
-    in {"shebang", "version header", "description line", "usage line", "Variables section", "Functions section"}
+    if part[0] in {"shebang", "description line", "usage line", "Variables section", "Functions section"}
 ]
 
 

@@ -1,6 +1,3 @@
-# version: 1.2.13
-# created: 2026-10-30
-# updated: 2026-11-02
 """Tests for the interactive git commit helper."""
 
 import re
